@@ -5,28 +5,34 @@ namespace abyss {
 // 在这里实现三个我方单位
 
 int Warrior::TakeDamage(int damage) {
-    const int reduced=std::max(0,damage-armor_);
+    // 护甲固定减伤，但至少挨 1 点；基类再做「不超过剩余血量」截断
+    const int reduced = std::max(1, damage - armor_);
     return Unit::TakeDamage(reduced);
 }
 
-
-
-
-
- int Shield::TakeDamage(int damage) {
-    const int reduced=std::max(0,damage-armor_);
+int Shield::TakeDamage(int damage) {
+    const int reduced = std::max(1, damage - armor_);
     return Unit::TakeDamage(reduced);
+}
+
+void Cleric::OnTurn(BattleContext& ctx) {
+    const auto allies = ctx.AliveOf(true);
+    if (allies.empty()) return;
+
+    // 找「失血最多」的队友（排除自己），治疗不超过 15
+    int worst_lost = 0;
+    Unit* worst = nullptr;
+    for (Unit* a : allies) {
+        if (a == this || !a->Alive()) continue;
+        const int lost = a->MaxHp() - a->Hp();
+        if (lost > worst_lost) {
+            worst_lost = lost;
+            worst = a;
+        }
     }
-
-void Cleric:: OnTurn(BattleContext& ctx){
-    const auto allies=ctx.AliveOf(true);
-    if (allies.empty())return;
-
-    auto it = std::max_element(allies.begin(),allies.end(),[](Unit*a,Unit*b) {
-        return(a->MaxHp()-a->Hp()<(b->MaxHp()-b->Hp()));
-    });
-    if ((*it)->MaxHp()-(*it)->Hp()>0) {
-        (*it)->Heal(15);
+    if (worst != nullptr) {
+        worst->Heal(std::min(15, worst_lost));
     }
 }
+
 }  // namespace abyss

@@ -62,6 +62,7 @@ bool FightStage(ArmyManager& mgr,bool blessed) {
                     continue;
                 }
             }
+            continue;  // 艾琳不普攻
 
 
             hero->OnTurn(mgr);
