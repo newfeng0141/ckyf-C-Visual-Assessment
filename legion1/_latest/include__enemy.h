@@ -51,6 +51,7 @@ private:
     double resist_;
     Form form_ =Form::Frost;
     int turn_=0;
+    bool soul_spawned_ = false;
 
 public:
     Dragon(std::string id,std::string name,int hp,int atk,double resist)
@@ -65,11 +66,10 @@ public:
     class LongLing : public Unit {
     private:
         double resist_ = 0.3;
-        bool blessed_;
 
     public:
-        LongLing(std::string id, std::string name, int hp, int atk,bool blessed)
-            : Unit(std::move(id), std::move(name), hp, atk),blessed_(blessed) {}
+        LongLing(std::string id, std::string name, int hp, int atk)
+            : Unit(std::move(id), std::move(name), hp, atk) {}
 
         [[nodiscard]] bool IsHero() const override { return false; }
         int TakeDamage(int damage) override;
