@@ -14,9 +14,10 @@ namespace abyss {
 // 在这里声明你的管理类
     class ArmyManager:public BattleContext {
     private:
-        std::vector<std::shared_ptr<Unit>>heroes_;
-        std::vector<std::shared_ptr<Unit>>enemies_;
+        // 析构顺序与登场顺序一致：先英雄、后敌人（成员按声明的逆序析构）
         std::unordered_map<std::string,int> petrified_;
+        std::vector<std::shared_ptr<Unit>>enemies_;
+        std::vector<std::shared_ptr<Unit>>heroes_;
 
     public:
         void AddHero(std::shared_ptr<Unit>u);
